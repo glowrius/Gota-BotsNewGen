@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Gota Bots New Gen – Control Panel
 // @namespace    https://gota.io/
-// @version      1.0.0
-// @description  Adds a harmless Start/Stop status panel to Gota.io.
+// @version      1.1.0
+// @description  Adds a UI-only Start/Stop and mode selection panel to Gota.io.
 // @match        https://gota.io/*
 // @match        https://www.gota.io/*
 // @run-at       document-end
@@ -26,7 +26,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      min-width: 140px;
+      min-width: 160px;
       padding: 12px;
       border-radius: 10px;
       background: rgba(20, 20, 20, 0.92);
@@ -37,6 +37,34 @@
 
     const title = document.createElement('strong');
     title.textContent = 'Gota Bots NewGen';
+
+    const modeLabel = document.createElement('label');
+    modeLabel.textContent = 'Mode';
+    modeLabel.style.cssText = 'display:flex; flex-direction:column; gap:4px;';
+
+    const modeSelect = document.createElement('select');
+    modeSelect.setAttribute('aria-label', 'Mode');
+    modeSelect.style.cssText = `
+      width: 100%;
+      box-sizing: border-box;
+      border: 0;
+      border-radius: 6px;
+      padding: 8px;
+      color: #222;
+      background: white;
+      font: 14px Arial, sans-serif;
+    `;
+
+    [
+      { value: 'feeder-mode', text: 'Feeder Mode' },
+      { value: 'mega-boss', text: 'Mega Boss' },
+    ].forEach(({ value, text }) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = text;
+      modeSelect.appendChild(option);
+    });
+    modeLabel.appendChild(modeSelect);
 
     const status = document.createElement('span');
     status.id = `${PANEL_ID}-status`;
@@ -79,7 +107,12 @@
     });
 
     controls.append(start, stop);
-    panel.append(title, status, controls);
+
+    const copyright = document.createElement('small');
+    copyright.textContent = '© 2026 Gota-BotsNewGen';
+    copyright.style.cssText = 'opacity:0.7; text-align:center;';
+
+    panel.append(title, modeLabel, status, controls, copyright);
     document.documentElement.appendChild(panel);
   }
 
